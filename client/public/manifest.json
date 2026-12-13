@@ -1,0 +1,19 @@
+{
+  "name": "Vendo - Vendor Financial Platform",
+  "short_name": "Vendo",
+  "description": "Digital finance and business tools for Indian vendors",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f9fafb",
+  "theme_color": "#6B21A8",
+  "icons": [
+    {
+      "src": "/vendo-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vendo</string>
+    <string name="title_activity_main">Vendo</string>
+    <string name="package_name">com.vendo.platform</string>
+    <string name="custom_url_scheme">com.vendo.platform</string>
+</resources>

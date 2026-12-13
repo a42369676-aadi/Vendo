@@ -1,0 +1,12 @@
+{
+  "appId": "com.vendo.platform",
+  "appName": "Vendo",
+  "webDir": "dist",
+  "server": {
+    "url": "http://192.168.29.113:5173",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
