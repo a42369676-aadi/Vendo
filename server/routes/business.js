@@ -184,10 +184,15 @@ router.delete('/notes/:id', authMiddleware, (req, res) => {
 });
 
 // Bill Payments
+const ALLOWED_BILL_TYPES = ['mobile', 'electricity', 'gas', 'water', 'dth', 'fastag', 'insurance', 'subscription'];
+
 router.post('/pay-bill', authMiddleware, (req, res) => {
   try {
     const { type, provider, accountNumber, amount } = req.body;
-    if (!type || !amount) return res.status(400).json({ error: 'Type and amount required' });
+    const normalizedType = String(type || '').toLowerCase().replace(' recharge', '').trim();
+    if (!ALLOWED_BILL_TYPES.includes(normalizedType) || !amount || Number(amount) <= 0) {
+      return res.status(400).json({ error: 'Valid bill type and amount required' });
+    }
 
     const db = getDb();
     const txId = crypto.randomUUID();
@@ -195,12 +200,12 @@ router.post('/pay-bill', authMiddleware, (req, res) => {
     db.prepare(`
       INSERT INTO transactions (id, vendor_id, type, amount, description, payment_method, status)
       VALUES (?, ?, 'bill_payment', ?, ?, 'upi', 'completed')
-    `).run(txId, req.vendor.id, amount, `${type} bill payment - ${provider || ''}`);
+    `).run(txId, req.vendor.id, Number(amount), `${normalizedType} bill payment - ${provider || ''}`);
 
     db.prepare(`
       INSERT INTO bill_payments (id, vendor_id, type, provider, account_number, amount, transaction_id)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), req.vendor.id, type, provider, accountNumber, amount, txId);
+    `).run(crypto.randomUUID(), req.vendor.id, normalizedType, provider, accountNumber, Number(amount), txId);
 
     res.json({ success: true, transactionId: txId, message: 'Bill payment successful (sandbox mode)' });
   } catch (err) {

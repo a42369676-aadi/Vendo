@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -7,6 +7,8 @@ import toast from 'react-hot-toast';
 export default function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || '/';
   const { sendOtp, verifyOtp, isAuthenticated } = useAuth();
   const [step, setStep] = useState('mobile'); // mobile | otp
   const [mobile, setMobile] = useState('');
@@ -16,8 +18,8 @@ export default function LoginPage() {
   const otpRefs = useRef([]);
 
   useEffect(() => {
-    if (isAuthenticated) navigate('/', { replace: true });
-  }, [isAuthenticated, navigate]);
+    if (isAuthenticated) navigate(redirectTo, { replace: true });
+  }, [isAuthenticated, navigate, redirectTo]);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -70,15 +72,37 @@ export default function LoginPage() {
     try {
       const res = await verifyOtp(mobile, code);
       toast.success('Welcome to Vendo! 🎉');
-      if (res.isNewUser) {
+      if (res.isNewUser && redirectTo === '/') {
         navigate('/onboarding', { replace: true });
       } else {
-        navigate('/', { replace: true });
+        navigate(redirectTo, { replace: true });
       }
     } catch (err) {
       toast.error(err.message);
       setOtp(['', '', '', '', '', '']);
       otpRefs.current[0]?.focus();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    const demoMobile = '9876543210';
+    setLoading(true);
+    try {
+      try {
+        await sendOtp(demoMobile);
+      } catch (err) {
+        // Ignore cooldown if an OTP was already generated recently
+        if (!String(err.message || '').toLowerCase().includes('wait')) {
+          throw err;
+        }
+      }
+      await verifyOtp(demoMobile, '123456');
+      toast.success('Signed in to Sandbox Demo Vendor! 🎉');
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -123,10 +147,20 @@ export default function LoginPage() {
               {loading ? '⏳ Sending...' : 'Send OTP →'}
             </button>
 
-            <div className="mt-4 p-3 bg-amber-50 rounded-xl">
+            <div className="mt-4 p-3 bg-amber-50 rounded-xl space-y-2">
               <p className="text-xs text-amber-700 text-center">
                 🔒 Sandbox: Use any valid 10-digit number. OTP is <strong>123456</strong>
               </p>
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  onClick={handleDemoLogin}
+                  disabled={loading}
+                  className="btn-outline w-full py-2 text-sm"
+                >
+                  {loading ? '⏳ Signing in...' : '⚡ Quick Demo Login (Sandbox)'}
+                </button>
+              )}
             </div>
           </form>
         ) : (

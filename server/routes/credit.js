@@ -147,7 +147,7 @@ router.post('/apply', authMiddleware, (req, res) => {
       const db2 = getDb();
       const app = db2.prepare('SELECT * FROM loan_applications WHERE id = ?').get(appId);
       if (app && app.status === 'pending') {
-        db2.prepare('UPDATE loan_applications SET status = "approved", approved_at = CURRENT_TIMESTAMP WHERE id = ?').run(appId);
+        db2.prepare(`UPDATE loan_applications SET status = 'approved', approved_at = CURRENT_TIMESTAMP WHERE id = ?`).run(appId);
         
         // Auto-disburse
         setTimeout(() => {
@@ -162,7 +162,7 @@ router.post('/apply', authMiddleware, (req, res) => {
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
             `).run(loanId, vendorId, appId, app2.amount, app2.interest_rate, app2.total_repayable, app2.total_repayable, app2.tenure_days, app2.daily_repayment, app2.emi_amount, nextPayment);
 
-            db3.prepare('UPDATE loan_applications SET status = "disbursed", disbursed_at = CURRENT_TIMESTAMP WHERE id = ?').run(appId);
+            db3.prepare(`UPDATE loan_applications SET status = 'disbursed', disbursed_at = CURRENT_TIMESTAMP WHERE id = ?`).run(appId);
             db3.prepare('UPDATE credit_limits SET available_limit = available_limit - ? WHERE vendor_id = ?').run(app2.amount, vendorId);
 
             // Disbursement transaction
@@ -200,7 +200,7 @@ router.post('/repay', authMiddleware, (req, res) => {
     const { loanId, amount, type = 'daily' } = req.body;
     const db = getDb();
 
-    const loan = db.prepare('SELECT * FROM loans WHERE id = ? AND vendor_id = ? AND status = "active"').get(loanId, req.vendor.id);
+    const loan = db.prepare(`SELECT * FROM loans WHERE id = ? AND vendor_id = ? AND status = 'active'`).get(loanId, req.vendor.id);
     if (!loan) return res.status(404).json({ error: 'Active loan not found' });
 
     const payAmount = Math.min(amount || loan.daily_repayment, loan.remaining);
@@ -222,7 +222,7 @@ router.post('/repay', authMiddleware, (req, res) => {
 
     if (newRemaining <= 0) {
       // Loan completed
-      db.prepare('UPDATE loans SET amount_paid = ?, remaining = 0, status = "completed", completed_at = CURRENT_TIMESTAMP WHERE id = ?').run(newPaid, loanId);
+      db.prepare(`UPDATE loans SET amount_paid = ?, remaining = 0, status = 'completed', completed_at = CURRENT_TIMESTAMP WHERE id = ?`).run(newPaid, loanId);
       db.prepare('UPDATE credit_limits SET available_limit = available_limit + ? WHERE vendor_id = ?').run(loan.principal, req.vendor.id);
       
       // Check for credit limit upgrade
@@ -260,7 +260,7 @@ router.post('/foreclose', authMiddleware, (req, res) => {
     const { loanId } = req.body;
     const db = getDb();
 
-    const loan = db.prepare('SELECT * FROM loans WHERE id = ? AND vendor_id = ? AND status = "active"').get(loanId, req.vendor.id);
+    const loan = db.prepare(`SELECT * FROM loans WHERE id = ? AND vendor_id = ? AND status = 'active'`).get(loanId, req.vendor.id);
     if (!loan) return res.status(404).json({ error: 'Active loan not found' });
 
     // Foreclose with remaining amount
@@ -275,7 +275,7 @@ router.post('/foreclose', authMiddleware, (req, res) => {
       VALUES (?, ?, ?, ?, 'foreclosure', ?)
     `).run(crypto.randomUUID(), loanId, req.vendor.id, loan.remaining, txId);
 
-    db.prepare('UPDATE loans SET amount_paid = total_repayable, remaining = 0, status = "foreclosed", completed_at = CURRENT_TIMESTAMP WHERE id = ?').run(loanId);
+    db.prepare(`UPDATE loans SET amount_paid = total_repayable, remaining = 0, status = 'foreclosed', completed_at = CURRENT_TIMESTAMP WHERE id = ?`).run(loanId);
     db.prepare('UPDATE credit_limits SET available_limit = available_limit + ? WHERE vendor_id = ?').run(loan.principal, req.vendor.id);
 
     res.json({ success: true, amountPaid: loan.remaining });

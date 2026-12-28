@@ -7,7 +7,7 @@ const { authMiddleware } = require('../middleware/auth');
 // Get offers
 router.get('/offers', authMiddleware, (req, res) => {
   const db = getDb();
-  const offers = db.prepare('SELECT * FROM offers WHERE is_active = 1 AND (valid_until IS NULL OR valid_until > datetime("now")) ORDER BY created_at DESC').all();
+  const offers = db.prepare(`SELECT * FROM offers WHERE is_active = 1 AND (valid_until IS NULL OR datetime(valid_until) > datetime('now')) ORDER BY created_at DESC`).all();
   res.json({ offers });
 });
 

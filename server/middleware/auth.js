@@ -15,7 +15,7 @@ function authMiddleware(req, res, next) {
     const db = getDb();
     
     // Verify session is still active
-    const session = db.prepare('SELECT * FROM sessions WHERE id = ? AND is_active = 1 AND expires_at > datetime("now")').get(decoded.sessionId);
+    const session = db.prepare(`SELECT * FROM sessions WHERE id = ? AND is_active = 1 AND datetime(expires_at) > datetime('now')`).get(decoded.sessionId);
     if (!session) {
       return res.status(401).json({ error: 'Session expired. Please login again.' });
     }

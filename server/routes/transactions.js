@@ -113,7 +113,7 @@ router.post('/:id/refund', authMiddleware, (req, res) => {
       VALUES (?, ?, 'refund', ?, ?, ?, ?, 'completed')
     `).run(refundId, req.vendor.id, tx.amount, `Refund for ${tx.description}`, tx.category, 'REF' + Date.now().toString(36).toUpperCase());
 
-    db.prepare('UPDATE transactions SET status = "refunded" WHERE id = ?').run(tx.id);
+    db.prepare(`UPDATE transactions SET status = 'refunded' WHERE id = ?`).run(tx.id);
 
     res.json({ success: true, refundId });
   } catch (err) {
@@ -129,10 +129,10 @@ router.get('/stats', authMiddleware, (req, res) => {
     const vendorId = req.vendor.id;
 
     let dateFilter;
-    if (period === 'today') dateFilter = 'date(created_at) = date("now")';
-    else if (period === 'week') dateFilter = 'created_at >= datetime("now", "-7 days")';
-    else if (period === 'month') dateFilter = 'created_at >= datetime("now", "-30 days")';
-    else dateFilter = 'created_at >= datetime("now", "-365 days")';
+    if (period === 'today') dateFilter = `date(created_at) = date('now')`;
+    else if (period === 'week') dateFilter = `datetime(created_at) >= datetime('now', '-7 days')`;
+    else if (period === 'month') dateFilter = `datetime(created_at) >= datetime('now', '-30 days')`;
+    else dateFilter = `datetime(created_at) >= datetime('now', '-365 days')`;
 
     const income = db.prepare(
       `SELECT COALESCE(SUM(amount), 0) as total FROM transactions WHERE vendor_id = ? AND type = 'credit' AND status = 'completed' AND ${dateFilter}`

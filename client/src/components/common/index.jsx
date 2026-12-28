@@ -55,9 +55,10 @@ export function Badge({ children, variant = 'default', className = '' }) {
     danger: 'bg-red-100 text-red-700',
     primary: 'bg-primary-100 text-primary-700',
     info: 'bg-blue-100 text-blue-700',
+    translucent: 'bg-white/20 text-white border border-white/20',
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[variant]} ${className}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[variant] || variants.default} ${className}`}>
       {children}
     </span>
   );

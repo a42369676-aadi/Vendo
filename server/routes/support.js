@@ -60,12 +60,12 @@ router.post('/tickets/:id/messages', authMiddleware, (req, res) => {
     const ticket = db.prepare('SELECT * FROM support_tickets WHERE id = ? AND vendor_id = ?').get(req.params.id, req.vendor.id);
     if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
 
-    db.prepare('INSERT INTO support_messages (id, ticket_id, sender, message) VALUES (?, ?, "vendor", ?)').run(crypto.randomUUID(), req.params.id, message);
+    db.prepare(`INSERT INTO support_messages (id, ticket_id, sender, message) VALUES (?, ?, 'vendor', ?)`).run(crypto.randomUUID(), req.params.id, message);
     
     // Auto-response from support
     setTimeout(() => {
       const db2 = getDb();
-      db2.prepare('INSERT INTO support_messages (id, ticket_id, sender, message) VALUES (?, ?, "agent", ?)')
+      db2.prepare(`INSERT INTO support_messages (id, ticket_id, sender, message) VALUES (?, ?, 'agent', ?)`)
         .run(crypto.randomUUID(), req.params.id, 'Thank you for your message. Our support team is reviewing your query and will respond soon. For urgent issues, please call our helpline at 1800-XXX-XXXX.');
     }, 2000);
 

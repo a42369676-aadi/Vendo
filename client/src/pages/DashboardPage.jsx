@@ -38,7 +38,7 @@ export default function DashboardPage() {
             <p className="text-sm text-white/75">Available Credit</p>
             <p className="text-3xl font-bold font-numeric mt-1">{money(data?.creditLimit?.availableLimit)}</p>
           </div>
-          <Badge className="bg-white/20 text-white border border-white/20">{data?.creditLimit?.tier || 'basic'} tier</Badge>
+          <Badge variant="translucent">{data?.creditLimit?.tier || 'basic'} tier</Badge>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-4">
           <div><p className="text-xs text-white/70">Trust Score</p><p className="font-bold">{data?.trustScore || 0}/900</p></div>

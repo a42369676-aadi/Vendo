@@ -34,7 +34,7 @@ router.get('/', authMiddleware, (req, res) => {
 router.post('/generate', authMiddleware, (req, res) => {
   try {
     const db = getDb();
-    const existing = db.prepare('SELECT id FROM credit_cards WHERE vendor_id = ? AND card_type = "virtual" AND status = "active"').get(req.vendor.id);
+    const existing = db.prepare(`SELECT id FROM credit_cards WHERE vendor_id = ? AND card_type = 'virtual' AND status = 'active'`).get(req.vendor.id);
     if (existing) return res.status(400).json({ error: 'You already have an active virtual card' });
 
     const creditLimit = db.prepare('SELECT * FROM credit_limits WHERE vendor_id = ?').get(req.vendor.id);
@@ -131,7 +131,7 @@ router.get('/:id/transactions', authMiddleware, (req, res) => {
 router.post('/:id/activate', authMiddleware, (req, res) => {
   try {
     const db = getDb();
-    db.prepare('UPDATE credit_cards SET status = "active", physical_card_status = "activated", updated_at = CURRENT_TIMESTAMP WHERE id = ? AND vendor_id = ?')
+    db.prepare(`UPDATE credit_cards SET status = 'active', physical_card_status = 'activated', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND vendor_id = ?`)
       .run(req.params.id, req.vendor.id);
     res.json({ success: true });
   } catch (err) {
@@ -143,7 +143,7 @@ router.post('/:id/activate', authMiddleware, (req, res) => {
 router.post('/:id/replace', authMiddleware, (req, res) => {
   try {
     const db = getDb();
-    db.prepare('UPDATE credit_cards SET status = "replaced", updated_at = CURRENT_TIMESTAMP WHERE id = ? AND vendor_id = ?')
+    db.prepare(`UPDATE credit_cards SET status = 'replaced', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND vendor_id = ?`)
       .run(req.params.id, req.vendor.id);
     
     // Create new card

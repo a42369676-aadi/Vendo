@@ -24,7 +24,7 @@ router.post('/send-otp', otpLimiter, (req, res) => {
     
     // Check for recent OTP
     const recent = db.prepare(
-      'SELECT * FROM otp_codes WHERE mobile = ? AND purpose = ? AND created_at > datetime("now", "-1 minute")'
+      `SELECT * FROM otp_codes WHERE mobile = ? AND purpose = ? AND created_at > datetime('now', '-1 minute')`
     ).get(mobile, purpose);
     
     if (recent) {
@@ -70,13 +70,13 @@ router.post('/verify-otp', loginLimiter, (req, res) => {
 
     // Find valid OTP
     const otpRecord = db.prepare(
-      'SELECT * FROM otp_codes WHERE mobile = ? AND code = ? AND verified = 0 AND attempts < 5 AND expires_at > datetime("now") ORDER BY created_at DESC LIMIT 1'
+      `SELECT * FROM otp_codes WHERE mobile = ? AND code = ? AND verified = 0 AND attempts < 5 AND datetime(expires_at) > datetime('now') ORDER BY created_at DESC LIMIT 1`
     ).get(mobile, otp);
 
     if (!otpRecord) {
       // Increment attempt count
       db.prepare(
-        'UPDATE otp_codes SET attempts = attempts + 1 WHERE mobile = ? AND verified = 0 AND expires_at > datetime("now")'
+        `UPDATE otp_codes SET attempts = attempts + 1 WHERE mobile = ? AND verified = 0 AND datetime(expires_at) > datetime('now')`
       ).run(mobile);
 
       db.prepare(
@@ -108,7 +108,7 @@ router.post('/verify-otp', loginLimiter, (req, res) => {
 
       // Create initial credit limit
       db.prepare(
-        'INSERT INTO credit_limits (id, vendor_id, max_limit, available_limit, tier) VALUES (?, ?, 5000, 5000, "starter")'
+        `INSERT INTO credit_limits (id, vendor_id, max_limit, available_limit, tier) VALUES (?, ?, 5000, 5000, 'starter')`
       ).run(crypto.randomUUID(), vendorId);
 
       // Create notification preferences
@@ -299,7 +299,7 @@ router.put('/profile', authMiddleware, (req, res) => {
     // Check if profile is complete enough for basic verification
     const updated = db.prepare('SELECT * FROM vendors WHERE id = ?').get(req.vendor.id);
     if (updated.full_name && updated.business_name && updated.business_category && updated.verification_status === 'unverified') {
-      db.prepare('UPDATE vendors SET verification_status = "basic" WHERE id = ?').run(req.vendor.id);
+      db.prepare(`UPDATE vendors SET verification_status = 'basic' WHERE id = ?`).run(req.vendor.id);
     }
 
     res.json({ success: true, message: 'Profile updated successfully' });
@@ -319,13 +319,13 @@ router.post('/kyc/submit', authMiddleware, (req, res) => {
       if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panNumber.toUpperCase())) {
         return res.status(400).json({ error: 'Invalid PAN format' });
       }
-      db.prepare('UPDATE vendors SET pan_number = ?, kyc_status = "submitted" WHERE id = ?').run(panNumber.toUpperCase(), req.vendor.id);
+      db.prepare(`UPDATE vendors SET pan_number = ?, kyc_status = 'submitted' WHERE id = ?`).run(panNumber.toUpperCase(), req.vendor.id);
     }
 
     // Simulate KYC verification (auto-approve in sandbox)
     setTimeout(() => {
       const db2 = getDb();
-      db2.prepare('UPDATE vendors SET kyc_status = "verified", verification_status = "verified", trust_score = MIN(trust_score + 100, 900) WHERE id = ?').run(req.vendor.id);
+      db2.prepare(`UPDATE vendors SET kyc_status = 'verified', verification_status = 'verified', trust_score = MIN(trust_score + 100, 900) WHERE id = ?`).run(req.vendor.id);
       db2.prepare(
         'INSERT INTO notifications (id, vendor_id, type, title, message) VALUES (?, ?, ?, ?, ?)'
       ).run(crypto.randomUUID(), req.vendor.id, 'system', 'KYC Verified! ✅', 'Your identity has been verified. You now have access to enhanced features.');

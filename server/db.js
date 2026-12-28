@@ -584,22 +584,25 @@ function seedDemoData(vendorId) {
     `).run(crypto.randomUUID(), vendorId, c.name, c.mobile, c.due, c.paid);
   });
 
-  // Seed offers
-  const offers = [
-    { title: '2% UPI Cashback', desc: 'Earn 2% cashback on all UPI collections above ₹100', type: 'cashback', value: 2, vtype: 'percentage' },
-    { title: 'Zero Processing Fee', desc: 'Get your next loan with zero processing fee', type: 'discount', value: 100, vtype: 'percentage' },
-    { title: 'Refer & Earn ₹200', desc: 'Refer a fellow vendor and earn ₹200 when they activate', type: 'reward', value: 200, vtype: 'fixed' },
-    { title: 'JioMart 10% Off', desc: 'Get 10% off on JioMart wholesale orders', type: 'partner', value: 10, vtype: 'percentage' },
-  ];
-  const insertOffer = db.prepare(`
-    INSERT OR IGNORE INTO offers (id, title, description, type, value, value_type, valid_until, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-  `);
-  const futureDate = new Date(now);
-  futureDate.setMonth(futureDate.getMonth() + 1);
-  offers.forEach(o => {
-    insertOffer.run(crypto.randomUUID(), o.title, o.desc, o.type, o.value, o.vtype, futureDate.toISOString());
-  });
+  // Seed offers (only once globally)
+  const existingOffers = db.prepare('SELECT COUNT(*) as count FROM offers').get();
+  if (existingOffers.count === 0) {
+    const offers = [
+      { title: '2% UPI Cashback', desc: 'Earn 2% cashback on all UPI collections above ₹100', type: 'cashback', value: 2, vtype: 'percentage' },
+      { title: 'Zero Processing Fee', desc: 'Get your next loan with zero processing fee', type: 'discount', value: 100, vtype: 'percentage' },
+      { title: 'Refer & Earn ₹200', desc: 'Refer a fellow vendor and earn ₹200 when they activate', type: 'reward', value: 200, vtype: 'fixed' },
+      { title: 'JioMart 10% Off', desc: 'Get 10% off on JioMart wholesale orders', type: 'partner', value: 10, vtype: 'percentage' },
+    ];
+    const insertOffer = db.prepare(`
+      INSERT OR IGNORE INTO offers (id, title, description, type, value, value_type, valid_until, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+    `);
+    const futureDate = new Date(now);
+    futureDate.setMonth(futureDate.getMonth() + 1);
+    offers.forEach(o => {
+      insertOffer.run(crypto.randomUUID(), o.title, o.desc, o.type, o.value, o.vtype, futureDate.toISOString());
+    });
+  }
 
   // Seed notification preferences
   db.prepare(`
